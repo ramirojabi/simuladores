@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de engranajes</title>
+<meta name="claude:search" content="Simulador interactivo de engranajes rectos de perfil de evolvente, en tres pestañas. En la primera, dos ruedas giran engranadas con una perilla de velocidad y controles de módulo, dientes, ángulo de presión y distancia entre centros, mostrando la línea de acción, el punto primitivo, los puntos de contacto y la cinemática. En la segunda se ve cómo se traza el perfil de evolvente desenrollando un hilo de la circunferencia base. En la tercera se calculan el momento torsor y las fuerzas tangencial, radial y normal sobre el diente a partir de la potencia o el par. Material didáctico de mecanismos y elementos de máquinas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#10191d);--panel:light-dark(#ffffff,#172429);--ink:light-dark(#14262d,#e6eef0);--mut:light-dark(#5b6b70,#93a5aa);--tinta:light-dark(#1F4E5F,#7fb6c9);--ocre:light-dark(#A65A1F,#e0965a);--line:light-dark(#d6dfe1,#2b3a40);--warn:light-dark(#b3261e,#ff8a80);--f1:light-dark(rgba(31,78,95,.30),rgba(127,182,201,.30));--f2:light-dark(rgba(166,90,31,.28),rgba(224,150,90,.30))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select{font:inherit;font-size:15px;min-height:42px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+header .in{position:relative}header .logo{position:absolute;top:12px;right:16px;width:72px;height:72px;background:#fff;border-radius:8px;padding:4px}header .in.in{padding-right:104px}@media(max-width:600px){header .logo{width:52px;height:52px;top:10px;right:12px}header .in.in{padding-right:76px}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--tinta);color:#fff}
+header .in{max-width:1240px;margin:0 auto;padding:14px 16px 0}
+header .cred{font-size:14px;font-weight:700;opacity:.95;margin-bottom:6px}header .cred span{font-weight:400;opacity:.85;margin-left:10px}@media(max-width:600px){header .cred span{display:block;margin:0}}
+header h1{margin:0;font-size:clamp(22px,3.2vw,32px);line-height:1.1}
+header p{margin:4px 0 10px;opacity:.85;font-size:15px}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:rgba(255,255,255,.14);color:#fff;font-weight:600;padding:8px 16px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--tinta)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(260px,min(54vh,58vw),540px);touch-action:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+#cv2{height:clamp(320px,74vh,780px)}#cv4{height:clamp(380px,70vh,720px)}
+</style>
+<header><div class="in">
+<img class="logo" src="data:image/jpeg;base64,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" alt="Logo de la Universidad Nacional de Chilecito (UNdeC)" width="72" height="72">
+<a href="../" style="color:inherit;font-size:14px;display:inline-block;margin-bottom:6px">← Simuladores de la cátedra</a>
+<div class="cred">Ing. Ramiro J. Abilar<span>Mecanismos y Elementos de Máquinas · Ing. Mecatrónica · UNdeC</span></div>
+<h1>Engranajes rectos de evolvente</h1>
+<p>Cambiá los datos y mirá qué pasa en la línea de acción.</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="tabE" aria-selected="true" aria-controls="pE">Engrane</button>
+<button role="tab" id="tabV" aria-selected="false" aria-controls="pV">Perfil de evolvente</button>
+<button role="tab" id="tabD" aria-selected="false" aria-controls="pD">Dinámica del diente</button>
+</div></div></header>
+
+<main>
+<!-- ================= PESTAÑA ENGRANE ================= -->
+<section id="pE" role="tabpanel" aria-labelledby="tabE">
+<div class="stage">
+<canvas id="cv" aria-label="Dos engranajes girando engranados"></canvas>
+<div class="perilla">
+<h3>Velocidad del piñón</h3>
+<svg id="knob" viewBox="0 0 150 150" role="slider" tabindex="0" aria-label="Velocidad del piñón en rpm" aria-valuemin="0" aria-valuemax="3000"></svg>
+<b id="on1"></b>
+<small>Girá la perilla o usá las flechas</small>
+<input type="range" class="vh" id="n1" min="0" max="3000" step="10" value="300" aria-hidden="true" tabindex="-1">
+</div>
+<div class="bar">
+<button id="play" class="on">Pausa</button>
+<button id="vista" class="on" title="Activado: zona de engrane ampliada. Desactivado: ruedas completas">Ver zona de engrane</button>
+<button id="tCirc" class="on">Circunferencias</button>
+<button id="tLin" class="on">Línea de acción</button>
+<button id="tCot" class="on">Cotas</button>
+<button id="tVel">Velocidades</button>
+</div>
+</div>
+<style>
+.ctl{margin-top:16px}
+.datos{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 20px}
+.f{margin:8px 0}
+.f label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.f output{color:var(--ocre);font-variant-numeric:tabular-nums}
+.f small{display:block;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;height:32px;accent-color:var(--tinta)}
+select{width:100%}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pre button{font-size:14px;min-height:38px;padding:4px 10px}
+.stage{position:relative}.perilla{position:absolute;top:10px;right:10px;width:168px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+@media(max-width:600px){.perilla{position:static;width:auto;border:0;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:110px 1fr;align-items:center;text-align:left;gap:4px 12px}.perilla h3,.perilla b,.perilla small{grid-column:2}#knob{grid-row:1/4;width:100px!important;height:100px!important}}
+.perilla h3{margin:0;font-size:15px}
+#knob{width:120px;height:120px;display:block;margin:4px auto;cursor:grab;touch-action:none;border-radius:50%}
+#knob:active{cursor:grabbing}
+.perilla b{font-size:20px;color:var(--ocre);font-variant-numeric:tabular-nums}
+.perilla small{display:block;color:var(--mut);font-size:13px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<div class="ctl">
+<div class="datos">
+<div class="f"><label for="z1">Dientes del piñón, z₁ <output id="oz1"></output></label><input type="range" id="z1" min="6" max="60" value="18"></div>
+<div class="f"><label for="z2">Dientes de la rueda, z₂ <output id="oz2"></output></label><input type="range" id="z2" min="6" max="120" value="36"></div>
+<div class="f"><label for="m">Módulo, m <output id="om"></output></label><input type="range" id="m" min="1" max="10" step="0.5" value="4"><small>Normalizados: 1; 1,25; 1,5; 2; 2,5; 3; 4; 5; 6; 8; 10</small></div>
+<div class="f"><label for="alfa">Ángulo de presión, α</label><select id="alfa"><option value="20" selected>20°</option><option value="14.5">14,5°</option><option value="25">25°</option></select></div>
+<div class="f"><label>Ejemplos</label><div class="pre"><button data-p="18,36,4,20">Normal</button><button data-p="20,60,3,20">Reductor 1:3</button><button data-p="12,40,4,20">Pocos dientes</button><button data-p="32,64,3,14.5">α = 14,5°</button></div></div>
+</div>
+</div>
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.res div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res b{display:block;font-size:22px;line-height:1.15;color:var(--tinta);font-variant-numeric:tabular-nums}
+.res span{font-size:13px;color:var(--mut);display:block}
+.res .wide{grid-column:span 2}@media(max-width:520px){.res .wide{grid-column:auto}}
+.res .tbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:6px 0 4px;padding:0;border:0;background:none}
+.tbar i{font-style:normal;font-size:13px;color:#fff;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.tbar i:first-child{background:var(--tinta)}.tbar i:last-child{background:var(--ocre)}
+.aviso{margin-top:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);color:var(--warn)}
+.ley{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;columns:2 320px;column-gap:28px}
+.ley h2{margin:0 0 6px;font-size:18px;color:var(--tinta);column-span:all}
+.ley p{margin:0 0 8px;break-inside:avoid}
+</style>
+<div class="res" id="res"></div>
+<div class="aviso" id="aviso" hidden></div>
+<style>
+#velo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#dlg{background:var(--panel);color:var(--ink);border-radius:12px;max-width:460px;width:100%;padding:18px 20px;border-top:6px solid var(--warn);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#dlg h2{margin:0 0 6px;font-size:20px;color:var(--warn)}
+#dlg ul{margin:8px 0;padding-left:20px}#dlg li{margin:4px 0}
+#dlg .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+</style>
+<div id="velo" hidden><div id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
+<h2 id="dlgT">Engrane incompatible</h2>
+<p>Con estos datos el engranaje no funciona bien y el perfil del diente se deformaría:</p>
+<ul id="dlgL"></ul>
+<div class="bt"><button id="dlgVer">Ver igual</button><button id="dlgNo" class="on">Volver a los datos anteriores</button></div>
+</div></div>
+<div class="ley">
+<h2>Qué mirar</h2>
+<p><b>Ley de engrane:</b> la normal común a los dos perfiles en el punto de contacto pasa siempre por el punto primitivo P. Con evolvente, esa normal es la línea de acción T₁T₂, tangente a las dos circunferencias base, y la relación de velocidades queda constante.</p>
+<p><b>Ángulo de presión α:</b> es el que forma la línea de acción con la tangente común a las primitivas en P.</p>
+<p><b>Distancia entre centros:</b> no es un dato libre: sale del cálculo, a = m(z₁+z₂)/2, para que las primitivas rueden una sobre otra sin deslizar.</p>
+<p><b>Pares en contacto:</b> los puntos de contacto avanzan por la línea de acción separados un paso base. En los extremos del segmento de engrane (ocre fuerte) hay un par más que en el centro (azul). En la zona central un solo par toma toda la carga: es la que importa para calcular el diente.</p>
+</div>
+</section>
+
+<!-- ================= PESTAÑA EVOLVENTE ================= -->
+<section id="pV" role="tabpanel" aria-labelledby="tabV" hidden>
+<div class="stage">
+<canvas id="cv2" aria-label="Trazado del perfil de evolvente"></canvas>
+<div class="bar">
+<button id="play2" class="on">Pausa</button>
+<button id="tCons">Construcción con tangentes</button>
+<button id="tDiente" class="on">Diente completo</button>
+</div>
+</div>
+<style>
+.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:16px}
+@media(max-width:760px){.ev{grid-template-columns:minmax(0,1fr)}}
+.ev>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 16px}
+.ev ol{margin:6px 0;padding-left:20px}.ev li{margin:4px 0}
+.ev h2{margin:4px 0;font-size:18px;color:var(--tinta)}
+</style>
+<div class="ev">
+<div>
+<div class="f"><label for="nCons">Divisiones para la construcción <output id="ocons"></output></label><input type="range" id="nCons" min="3" max="12" value="6"></div>
+<small style="color:var(--mut);font-size:13px">El diente usa el módulo, los dientes del piñón y el ángulo de presión de la pestaña Engrane.</small>
+<div class="res" id="res2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div>
+</div>
+<div>
+<h2>Cómo se genera la evolvente</h2>
+<ol>
+<li>Se enrolla un hilo tenso sobre la <b>circunferencia base</b>, de diámetro d<sub>b</sub> = d·cos α.</li>
+<li>Al desenrollarlo, el punto del extremo describe la <b>evolvente</b>. El tramo recto TQ es siempre tangente a la base y mide lo mismo que el arco AT desenrollado: TQ = r<sub>b</sub>·θ.</li>
+<li>En T, el hilo forma 90° con el radio OT, porque es tangente a la base. En Q, la tangente al perfil (en trazos ocre) es perpendicular al hilo: el hilo TQ es la <b>normal al perfil</b>. Toda normal a una evolvente es tangente a su base, y por eso la línea de acción es una recta.</li>
+<li>Donde la evolvente corta la <b>circunferencia primitiva</b> (punto P), el radio OP y la tangente TP forman el ángulo de presión α, y el ángulo AOP es la función evolvente, inv α = tan α − α.</li>
+<li>Con regla y compás: se divide la base en partes iguales, se trazan tangentes en cada división y sobre cada una se lleva la longitud del arco desenrollado. Uniendo los puntos se obtiene el perfil.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<!-- ================= PESTAÑA DINÁMICA ================= -->
+<section id="pD" role="tabpanel" aria-labelledby="tabD" hidden>
+<style>
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.sub button{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tinta);cursor:pointer}
+.sub button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.ok{color:#2e7d32;font-weight:700}.mal{color:var(--warn);font-weight:700}
+details.der{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--panel)}
+details.der summary{cursor:pointer;font-weight:600;color:var(--tinta);min-height:32px;display:flex;align-items:center}
+details.der p{margin:6px 0;font-variant-numeric:tabular-nums}
+.ytab{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:6px 0;width:100%}
+.ytab td,.ytab th{border:1px solid var(--line);padding:3px 5px;text-align:center}
+.ytab .hl{background:var(--ocre);color:#fff;font-weight:700}
+.din select{width:100%;font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+</style>
+<div class="sub" role="group" aria-label="Vista de la dinámica">
+<button id="sF" aria-pressed="true">Fuerzas en el diente</button>
+<button id="sL" aria-pressed="false">Resistencia a la flexión (Lewis)</button>
+</div>
+<div id="dF">
+<div class="stage">
+<canvas id="cv3" aria-label="Fuerzas sobre el diente en el punto primitivo"></canvas>
+</div>
+<style>
+.din{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:16px}
+@media(max-width:760px){.din{grid-template-columns:minmax(0,1fr)}}
+.din>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 16px}
+.din h2{margin:6px 0;font-size:18px;color:var(--tinta)}
+.din input[type=number]{width:100%;font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.fx{font-variant-numeric:tabular-nums;margin:0;padding:0;list-style:none}
+.fx li{padding:8px 0;border-bottom:1px solid var(--line)}
+.fx li:last-child{border:0}
+.fx b{color:var(--tinta)}.fx em{font-style:normal;color:var(--ocre);font-weight:700}
+.fx small{display:block;color:var(--mut);font-size:13px}
+</style>
+<div class="din">
+<div>
+<h2>Datos de carga</h2>
+<div class="f"><label for="din">Dato que conocés</label><select id="din"><option value="T">Momento torsor del piñón, kgf·mm</option><option value="CV" selected>Potencia, CV</option><option value="HP">Potencia, HP</option><option value="kW">Potencia, kW</option></select></div>
+<div class="f"><label for="dval" id="dlab">Valor</label><input type="number" id="dval" value="10" min="0" step="any" inputmode="decimal"></div>
+<div class="f"><label for="dn1">Velocidad del piñón, n₁ (rpm)</label><input type="number" id="dn1" min="0" max="3000" step="10" inputmode="numeric"><small>Es la misma de la perilla de la pestaña Engrane.</small></div>
+<div class="f"><label for="deta">Rendimiento del engrane, η</label><input type="number" id="deta" value="0.98" min="0.5" max="1" step="0.01" inputmode="decimal"><small>Engranajes rectos bien lubricados: 0,97 a 0,99. Poné 1 para el caso ideal.</small></div>
+<small style="color:var(--mut);font-size:13px">Geometría: la de la pestaña Engrane (z₁, z₂, m, α).</small>
+</div>
+<div>
+<h2>Resultados</h2>
+<ul class="fx" id="fx"></ul>
+</div>
+</div>
+</div>
+<div id="dL" hidden>
+<div class="stage">
+<canvas id="cv4" aria-label="Diente del piñón como viga en voladizo: carga en la punta, parábola de igual resistencia y sección crítica"></canvas>
+</div>
+<div class="din">
+<div>
+<h2>Datos del diente</h2>
+<div class="f"><label for="lb">Ancho del diente, b (mm)</label><input type="number" id="lb" min="1" step="any" inputmode="decimal"><small id="lbh">Valor inicial: b = 10·M.</small></div>
+<div class="f"><label for="lm1">Material del piñón</label><select id="lm1"></select></div>
+<div class="f"><label for="ls1"><span>Tensión de rotura del piñón, σ<sub>R1</sub> (kgf/mm²)</span></label><input type="number" id="ls1" min="1" step="any" inputmode="decimal"></div>
+<div class="f"><label for="lm2">Material de la rueda</label><select id="lm2"></select></div>
+<div class="f"><label for="ls2"><span>Tensión de rotura de la rueda, σ<sub>R2</sub> (kgf/mm²)</span></label><input type="number" id="ls2" min="1" step="any" inputmode="decimal"><small>Los valores de σ<sub>R</sub> de la lista son orientativos: reemplazalos por los de la tabla de la cátedra o del proveedor.</small></div>
+<small style="color:var(--mut);font-size:13px">La carga F<sub>t</sub> sale de la vista «Fuerzas en el diente» (potencia o momento torsor y n₁). La geometría, de la pestaña Engrane.</small>
+<label style="display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="lrue" checked style="width:20px;height:20px"> Mostrar la rueda (en punteado) y la línea de presión completa</label>
+<label style="display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="lcmp" style="width:20px;height:20px"> Mostrar también la carga en el punto primitivo, para comparar</label>
+<details class="der" open><summary>¿Por qué la carga va en la punta y no en el primitivo?</summary>
+<p><b>1. La carga recorre el flanco.</b> Durante el engrane el punto de contacto sube por el flanco del diente conductor (o baja, en el conducido): empieza cerca del pie y termina en la punta. El diámetro primitivo es solo el punto P, donde el contacto pasa una vez por paso. Para dimensionar se toma la posición más desfavorable.</p>
+<p><b>2. En la punta el brazo es máximo.</b> F<sub>N</sub> actúa siempre sobre la línea de presión (o de acción): la recta normal al perfil en el punto de contacto, que es tangente al círculo base. Con la carga en la punta, esa recta forma con la horizontal un ángulo α′ mayor que α. En el dibujo, la rueda en punteado muestra de dónde sale: la línea de presión es la tangente común a los dos círculos base (de T₁ a T₂), pasa por el punto primitivo M y todos los contactos del engrane ocurren sobre ella. Como en un sólido rígido una fuerza se puede trasladar sobre su recta de acción, se la lleva hasta A, donde esa recta corta el eje del diente. Ahí se descompone: F<sub>t</sub> flexiona el diente con brazo h y F<sub>r</sub> lo comprime. Con la carga en la punta, A queda lo más arriba posible y h es el mayor: es el caso de mayor momento flector M = F<sub>t</sub>·h.</p>
+<p><b>3. Lewis supone un solo diente.</b> La hipótesis es que toda la carga la toma un par de dientes con el contacto en la punta. En la realidad, cuando el contacto está en la punta suele haber otro par engranando (ε &gt; 1) y la carga se reparte, así que Lewis queda del lado seguro. Los métodos más finos (AGMA) cargan el diente en el punto más alto de contacto simple.</p>
+<p><b>4. Por qué la parábola nace en A.</b> Es la forma de una viga en voladizo de igual resistencia con la carga en el extremo: a una distancia y de A el momento es F<sub>t</sub>·y y W = b·x²/6, con x el espesor. Para que σ = 6·F<sub>t</sub>·y/(b·x²) sea igual en todas las secciones, x² tiene que crecer proporcional a y: es una parábola con vértice en el punto de aplicación de la carga. Donde el perfil del diente toca la parábola, el diente tiene el espesor justo: esa es la sección crítica; en el resto le sobra material.</p>
+</details>
+<details class="der"><summary>Cómo sale la fórmula de Lewis</summary>
+<p><b>Hipótesis.</b> Toda la carga la toma un solo diente, aplicada en la punta. El diente es una viga en voladizo empotrada en la sección crítica. Se desprecia la compresión que produce F<sub>r</sub>.</p>
+<p><b>1. Flexión en la sección crítica.</b> La parábola de igual resistencia con vértice en A es tangente al perfil: ahí está la sección más solicitada, de espesor a y a una distancia h de A.<br>F<sub>t</sub>·h = σ·W, con W = J/(a/2) = b·a²/6 &nbsp;⇒&nbsp; F<sub>t</sub> = σ·b·a²/(6·h)</p>
+<p><b>2. Multiplicando y dividiendo por el paso t.</b><br>F<sub>t</sub> = σ·b·t·a²/(6·h·t) = σ·b·y·t, con y = a²/(6·h·t), el coeficiente de Lewis o de forma. Depende del ángulo de presión y del número de dientes, no del módulo: y = f(α, z), viene tabulado.</p>
+<p><b>3. Multiplicando y dividiendo por π.</b><br>F<sub>t</sub> = σ·b·(y·π)·(t/π) = σ·b·Y·M, con Y = y·π y M = t/π, el módulo.</p>
+<p><b>4. Carga admisible.</b> Con la tensión admisible de Lewis σ<sub>a</sub> = σ<sub>R</sub>/3 queda F<sub>b</sub> = σ<sub>a</sub>·b·Y·M, la máxima carga tangencial que soporta el diente a la flexión. Se verifica F<sub>b</sub> ≥ F<sub>t</sub>, con F<sub>t</sub> = M<sub>t</sub>/R<sub>p</sub> y M<sub>t</sub> = 716 200·N/n.</p>
+<p><b>Unidades:</b> σ en kgf/mm², b y M en mm ⇒ F<sub>b</sub> en kgf (Y no tiene unidades).</p>
+</details>
+<details class="der"><summary>Tabla del coeficiente Y (α = 20°, altura normal)</summary>
+<div id="ytab"></div>
+<p style="font-size:13px;color:var(--mut)">Y con base en el módulo, carga en la punta (Budynas y Nisbett 2021, tabla 14-2). Entre valores se interpola linealmente. Para α = 14,5° se usa y = 0,124 − 0,684/z; para α = 25° no hay valores de Lewis en la tabla y se toma el de 20°, que queda del lado seguro.</p>
+</details>
+</div>
+<div>
+<h2>Verificación a la flexión</h2>
+<ul class="fx" id="fl"></ul>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer style="max-width:1240px;margin:0 auto;padding:8px 16px 24px;color:var(--mut);font-size:13px">Simulador de engranajes · Ing. Ramiro J. Abilar · Mecanismos y Elementos de Máquinas · Ingeniería Mecatrónica · Universidad Nacional de Chilecito (UNdeC)</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),cv2=$('cv2'),c2=cv2.getContext('2d');
+const st={play:true,zoom:true,circ:true,lin:true,cot:true,vel:false,play2:true,cons:false,diente:true,tab:'E'};
+let phi=0,th=.4,last=performance.now();
+const inv=a=>Math.tan(a)-a,R=Math.PI/180,TAU=2*Math.PI;
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const f=(x,d=2)=>x.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fu=(s,z)=>`${z}px "Source Sans 3",sans-serif`;
+
+function datos(){
+ const z1=+$('z1').value,z2=+$('z2').value,m=+$('m').value,a0=+$('alfa').value*R,n1=+$('n1').value;
+ const r1=m*z1/2,r2=m*z2/2,rb1=r1*Math.cos(a0),rb2=r2*Math.cos(a0),ra1=r1+m,ra2=r2+m,rf1=r1-1.25*m,rf2=r2-1.25*m;
+ const a=r1+r2,aw=Math.acos((rb1+rb2)/a),rw1=rb1/Math.cos(aw),rw2=rb2/Math.cos(aw);
+ const L=a*Math.sin(aw),e1=Math.sqrt(ra1*ra1-rb1*rb1),e2=Math.sqrt(ra2*ra2-rb2*rb2);
+ const sA=Math.max(0,L-e2),sE=Math.min(L,e1),g=Math.max(0,sE-sA),pb=Math.PI*m*Math.cos(a0);
+ const w1=TAU*n1/60,w2=w1*z1/z2;
+ return {z1,z2,m,a0,n1,n2:n1*z1/z2,w1,w2,r1,r2,rb1,rb2,ra1,ra2,rf1,rf2,a,aw,rw1,rw2,L,e1,e2,sA,sE,g,pb,eps:g/pb,
+  int1:e2>L,int2:e1>L,v:w1*rw1/1000,h1:Math.PI/(2*z1)+inv(a0),h2:Math.PI/(2*z2)+inv(a0)};
+}
+const wr=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI;
+function perfil(z,rb,ra,rf,h){
+ const p=[],N=12,tm=Math.sqrt(ra*ra-rb*rb)/rb,rr=Math.max(rf,0);
+ // si el pie queda por encima de la base, la evolvente arranca en el pie y no en la base
+ const t0=rr>rb?Math.sqrt(rr*rr-rb*rb)/rb:0;
+ for(let k=0;k<z;k++){const c=TAU*k/z,b1=c-h,b2=c+h,g0=c-Math.PI/z;
+  const ev=(b,t,sg)=>{const an=b+sg*t;return [rb*(Math.cos(an)+sg*t*Math.sin(an)),rb*(Math.sin(an)-sg*t*Math.cos(an))]};
+  p.push([rr*Math.cos(g0),rr*Math.sin(g0)]);
+  if(rr<rb)p.push([rr*Math.cos(b1),rr*Math.sin(b1)]);
+  else{const q=ev(b1,t0,1),dq=wr(Math.atan2(q[1],q[0])-g0);for(let j=1;j<=4;j++){const a=g0+dq*j/4;p.push([rr*Math.cos(a),rr*Math.sin(a)])}}
+  for(let i=0;i<=N;i++)p.push(ev(b1,t0+(tm-t0)*i/N,1));
+  for(let i=N;i>=0;i--)p.push(ev(b2,t0+(tm-t0)*i/N,-1));
+  if(rr<rb)p.push([rr*Math.cos(b2),rr*Math.sin(b2)]);
+  else{const q=ev(b2,t0,-1),g1=c+Math.PI/z,aq=g1+wr(Math.atan2(q[1],q[0])-g1);for(let j=1;j<=4;j++){const a=aq+(g1-aq)*j/4;p.push([rr*Math.cos(a),rr*Math.sin(a)])}}
+ }
+ return p;
+}
+let D,P1,P2;
+function rehacer(){
+ D=datos();P1=perfil(D.z1,D.rb1,D.ra1,D.rf1,D.h1);P2=perfil(D.z2,D.rb2,D.ra2,D.rf2,D.h2);
+ $('oz1').textContent=D.z1;$('oz2').textContent=D.z2;$('om').textContent=f(D.m,1).replace(',0','')+' mm';
+ $('on1').textContent=D.n1+' rpm';knob();if(document.activeElement!==$('dn1'))$('dn1').value=D.n1;
+ const it=[[f(D.z2/D.z1),'Relación i = z₂/z₁'],[f(D.n2,0)+' rpm','Velocidad de la rueda, n₂'],[f(D.v)+' m/s','Velocidad tangencial en P'],
+  [f(D.a,1)+' mm','Distancia entre centros, a = m(z₁+z₂)/2'],[f(2*D.rw1,1)+' / '+f(2*D.rw2,1),'Diámetros primitivos, mm'],
+  [f(2*D.rb1,1)+' / '+f(2*D.rb2,1),'Diámetros base, mm'],[f(D.pb)+' mm','Paso base, p_b'],[f(D.g)+' mm','Longitud de engrane, g']];
+ const n=Math.floor(D.eps),fr=D.eps-n,zc=(n+1)*D.pb-D.g,ze=D.g-n*D.pb;
+ D.nmin=n;
+ const par=k=>k+(k===1?' par':' pares');
+ $('res').innerHTML=it.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')+
+ `<div class="wide"><b>${par(n)} y ${par(n+1)}</b><span>Pares de dientes en contacto: se alternan en cada paso</span>
+ <div class="tbar"><i style="width:${(100*(1-fr)).toFixed(1)}%">${par(n)}: ${f(100*(1-fr),0)} %</i><i style="width:${(100*fr).toFixed(1)}%">${fr>.12?par(n+1)+': '+f(100*fr,0)+' %':''}</i></div>
+ <span>Del tiempo de cada paso base: ${f(100*(1-fr),0)} % con ${par(n)} y ${f(100*fr,0)} % con ${par(n+1)}.</span></div>`;
+ const zmin=Math.round(2/Math.sin(D.a0)**2),msg=[];
+ if(D.int1||D.int2) msg.push(`Hay interferencia: el contacto pasa más allá del punto de tangencia ${D.int1?'T₁ del piñón':'T₂ de la rueda'}. Sin corrección, la herramienta socava el pie del diente.`);
+ else if(D.z1<zmin) msg.push(`Con α = ${f(D.a0/R,1).replace(',0','')}°, un piñón tallado con cremallera necesita al menos ${zmin} dientes para no quedar socavado.`);
+ if(typeof dinamica==='function')setTimeout(()=>{dinamica();lewis()});
+ $('aviso').hidden=!msg.length;$('aviso').textContent=msg.join(' ');
+ $('res2').innerHTML=[[f(D.m*D.z1,1)+' mm','Diámetro primitivo, d = m·z₁'],[f(2*D.rb1,1)+' mm','Diámetro base, d_b = d·cos α'],[f(2*D.ra1,1)+' mm','Diámetro exterior, d + 2m'],[f(inv(D.a0)/R,2)+'°','inv α = tan α − α']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function tam(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
+
+/* ---------- dibujo genérico (coordenadas en mm, y hacia arriba) ---------- */
+let sc=1;
+function poly(x,pts,ang,ox,oy,stroke,fill){x.beginPath();const c=Math.cos(ang),s=Math.sin(ang);
+ pts.forEach(([a,b],i)=>{const X=ox+a*c-b*s,Y=oy+a*s+b*c;i?x.lineTo(X,-Y):x.moveTo(X,-Y)});x.closePath();
+ if(fill){x.fillStyle=fill;x.fill()}x.strokeStyle=stroke;x.lineWidth=1.4/sc;x.stroke()}
+function circ(x,cx0,cy0,r,c,dash,w=1){x.beginPath();x.arc(cx0,-cy0,r,0,TAU);x.setLineDash(dash.map(v=>v/sc));x.strokeStyle=c;x.lineWidth=w/sc;x.stroke();x.setLineDash([])}
+function etiq(x,cen,r,ang,T,tx,sb,c){const p=[cen[0]+r*Math.cos(ang),cen[1]+r*Math.sin(ang)];seg(x,p,T,c,.6);pto(x,p,c,2.2);
+ x.font=`${12.5/sc}px "Source Sans 3",sans-serif`;const w=x.measureText(tx).width+(sb?x.measureText(sb).width*.75:0);const izq=T[0]<p[0];
+ seg(x,T,[T[0]+(izq?-1:1)*(w+6/sc),T[1]],c,.6);tsub(x,tx,sb,T,c,izq?-(w*sc+4):4,-4,12.5)}
+function seg(x,a,b,c,w=1,dash=[]){x.beginPath();x.moveTo(a[0],-a[1]);x.lineTo(b[0],-b[1]);x.setLineDash(dash.map(v=>v/sc));x.strokeStyle=c;x.lineWidth=w/sc;x.stroke();x.setLineDash([])}
+function pto(x,p,c,r=3.5){x.fillStyle=c;x.beginPath();x.arc(p[0],-p[1],r/sc,0,TAU);x.fill()}
+function txt(x,s,p,c,dx=5,dy=-5,size=13,w=''){x.font=`${w} ${size/sc}px "Source Sans 3",sans-serif`;x.fillStyle=c;x.fillText(s,p[0]+dx/sc,-p[1]+dy/sc)}
+function flecha(x,a,v,c,lab){const b=[a[0]+v[0],a[1]+v[1]];seg(x,a,b,c,2);const L=Math.hypot(...v)||1,u=[v[0]/L,v[1]/L],h=9/sc;
+ x.fillStyle=c;x.beginPath();x.moveTo(b[0],-b[1]);x.lineTo(b[0]-h*u[0]+h*.45*u[1],-(b[1]-h*u[1]-h*.45*u[0]));x.lineTo(b[0]-h*u[0]-h*.45*u[1],-(b[1]-h*u[1]+h*.45*u[0]));x.fill();if(lab)txt(x,lab,b,c)}
+function arcA(x,cen,r,a0,a1,c){x.beginPath();x.arc(cen[0],-cen[1],r,-a0,-a1,a1>a0);x.strokeStyle=c;x.lineWidth=1.2/sc;x.stroke()}
+
+/* ---------- pestaña engrane ---------- */
+function dibujar(){
+ const W=cv.clientWidth,H=cv.clientHeight,ink=col('--ink'),ti=col('--tinta'),oc=col('--ocre'),mu=col('--mut'),pa=col('--panel');
+ cx.clearRect(0,0,W,H);
+ const xmin=st.zoom?D.rw1-4.5*D.m:-D.ra1,xmax=st.zoom?D.rw1+4.5*D.m:D.a+D.ra2,ymax=st.zoom?3.3*D.m:Math.max(D.ra1,D.ra2);
+ const Wd=W>600?W-190:W;sc=Math.min(Wd/(xmax-xmin)*.94,H/(2*ymax)*.9);
+ cx.save();cx.translate(Wd/2-sc*(xmin+xmax)/2,H/2);cx.scale(sc,sc);
+ const n=[Math.cos(D.aw),Math.sin(D.aw)],d=[n[1],-n[0]],T1=[D.rb1*n[0],D.rb1*n[1]],T2=[D.a-D.rb2*n[0],-D.rb2*n[1]],P=[D.rw1,0];
+ const b0=phi-D.h1,s0=D.rb1*(((D.aw-b0)%TAU+TAU)%TAU),phi2=D.aw+Math.PI-(D.L-s0)/D.rb2+D.h2;
+ poly(cx,P1,phi,0,0,ti,col('--f1'));poly(cx,P2,phi2,D.a,0,oc,col('--f2'));
+ seg(cx,[-D.ra1*1.05,0],[D.a+D.ra2*1.05,0],mu,.8,[10,3,2,3]);
+ if(st.circ){circ(cx,0,0,D.rw1,mu,[7,4]);circ(cx,D.a,0,D.rw2,mu,[7,4]);circ(cx,0,0,D.rb1,mu,[2,3]);circ(cx,D.a,0,D.rb2,mu,[2,3]);
+  const ink2=col('--ink');
+  if(!st.zoom){const o1=D.ra1+1.6*D.m,o2=D.ra2+1.6*D.m;
+   etiq(cx,[0,0],D.rw1,2.2,[o1*Math.cos(2.2),o1*Math.sin(2.2)],'Círculo primitivo, d','1',ti);
+   etiq(cx,[0,0],D.rb1,2.75,[(o1+.4*D.m)*Math.cos(2.75),(o1+.4*D.m)*Math.sin(2.75)],'Círculo base, d','b1',ti);
+   etiq(cx,[D.a,0],D.rw2,.75,[D.a+o2*Math.cos(.75),o2*Math.sin(.75)],'Círculo primitivo, d','2',oc);
+   etiq(cx,[D.a,0],D.rb2,-.75,[D.a+o2*Math.cos(-.75),o2*Math.sin(-.75)],'Círculo base, d','b2',oc);}
+  else{const yA=2.6*D.m,yB=-2.6*D.m,xl=D.rw1-3.9*D.m,xr=D.rw1+3.9*D.m;
+   const at=(r,y)=>Math.asin(Math.max(-1,Math.min(1,y/r)));
+   etiq(cx,[0,0],D.rw1,at(D.rw1,yA*.95),[xl,yA],'Círculo primitivo, d','1',ti);
+   etiq(cx,[0,0],D.rb1,at(D.rb1,yB*.95),[xl,yB],'Círculo base, d','b1',ti);
+   etiq(cx,[D.a,0],D.rw2,Math.PI-at(D.rw2,yA*.8),[xr,yA*.8],'Círculo primitivo, d','2',oc);
+   etiq(cx,[D.a,0],D.rb2,Math.PI-at(D.rb2,yB*.8),[xr,yB*.8],'Círculo base, d','b2',oc);}}
+ pto(cx,[0,0],ti);pto(cx,[D.a,0],oc);
+ if(st.lin){
+  const ext=1.5*D.m;seg(cx,[T1[0]-ext*d[0],T1[1]-ext*d[1]],[T2[0]+ext*d[0],T2[1]+ext*d[1]],ink,1.2,[8,4]);
+  {const n=Math.floor(D.eps),ze=D.g-n*D.pb,P_=s=>[T1[0]+s*d[0],T1[1]+s*d[1]];
+   if(ze>0){seg(cx,P_(D.sA),P_(D.sA+ze),oc,6);seg(cx,P_(D.sE-ze),P_(D.sE),oc,6)}
+   seg(cx,P_(D.sA+Math.max(ze,0)),P_(D.sE-Math.max(ze,0)),ti,6);}
+  pto(cx,T1,ink,3);pto(cx,T2,ink,3);txt(cx,'T₁',T1,ink,6,-4);txt(cx,'T₂',T2,ink,6,12);
+  seg(cx,[P[0],P[1]+2.2*D.m],[P[0],P[1]-2.2*D.m],mu,.8);
+  const rr=1.6*D.m;arcA(cx,P,rr,-Math.PI/2,-Math.PI/2+D.aw,oc);
+  const am=-Math.PI/2+D.aw/2;txt(cx,'α',[P[0]+(rr+.25*D.m)*Math.cos(am),P[1]+(rr+.25*D.m)*Math.sin(am)],oc,0,4,14,600);
+ }
+ pto(cx,P,ink,4);txt(cx,'P',P,ink,6,15,14,600);
+ if(st.cot&&!st.zoom){
+  txt(cx,'O₁',[0,0],ti,6,16,14,600);txt(cx,'O₂',[D.a,0],oc,6,16,14,600);
+  const yv=-Math.max(D.ra1,D.ra2)*.0-0;const y=-(Math.max(D.ra1,D.ra2)+.0);
+  const yc=-Math.min(D.ra1,D.ra2)-1.2*D.m;
+  seg(cx,[0,-.3*D.m],[0,yc-.6*D.m],mu,.8);seg(cx,[D.a,-.3*D.m],[D.a,yc-.6*D.m],mu,.8);
+  flecha(cx,[D.a/2,yc],[-D.a/2,0],mu);flecha(cx,[D.a/2,yc],[D.a/2,0],mu);txt(cx,'a = '+f(D.a,1)+' mm',[D.a/2,yc],ink,-34,-6,13);
+ }
+ const k0=Math.ceil((D.sA-s0)/D.pb);let npar=0;for(let s=s0+k0*D.pb;s<=D.sE+1e-9;s+=D.pb)npar++;
+ for(let s=s0+k0*D.pb;s<=D.sE+1e-9;s+=D.pb){const C=[T1[0]+s*d[0],T1[1]+s*d[1]];
+  pto(cx,C,oc,6.5);circ(cx,C[0],C[1],6.5/sc,pa,[],2);
+  if(st.vel&&D.w1>0){const k=1.6*D.m/(D.w1*D.rw1);flecha(cx,C,[k*D.w1*C[1],-k*D.w1*C[0]],ti,'v₁');flecha(cx,C,[-k*D.w2*C[1],k*D.w2*(C[0]-D.a)],oc,'v₂')}}
+ cx.restore();
+ cx.font='13px "Source Sans 3",sans-serif';cx.fillStyle=mu;
+ cx.fillText('Piñón z₁ = '+D.z1+'   ·   Rueda z₂ = '+D.z2+(st.lin?'   ·   línea de acción: ocre, '+(D.nmin+1)+' pares; azul, '+D.nmin+(D.nmin===1?' par':' pares'):''),12,H-12);
+}
+
+/* ---------- pestaña evolvente ---------- */
+function tsub(x,m,sub,p,c,dx=5,dy=-5,size=13,w=''){x.font=`${w} ${size/sc}px "Source Sans 3",sans-serif`;x.fillStyle=c;const X=p[0]+dx/sc,Y=-p[1]+dy/sc;x.fillText(m,X,Y);const wm=x.measureText(m).width;x.font=`${w} ${size*.72/sc}px "Source Sans 3",sans-serif`;x.fillText(sub,X+wm,Y+size*.28/sc);return wm+x.measureText(sub).width}
+function dibujar2(){
+ const W=cv2.clientWidth,H=cv2.clientHeight,ink=col('--ink'),ti=col('--tinta'),oc=col('--ocre'),mu=col('--mut');
+ c2.clearRect(0,0,W,H);
+ const rb=D.rb1,r=D.r1,ra=D.ra1,rf=Math.max(D.rf1,0),tm=Math.sqrt(ra*ra-rb*rb)/rb,tmax=tm*1.35;
+ const beta=Math.PI/2+.22;
+ const x0=-.62*ra,x1=.95*ra,y0=-.12*ra,y1=1.16*ra;
+ sc=Math.min(W/(x1-x0),H/(y1-y0))*.96;
+ c2.save();c2.translate(W/2-sc*(x0+x1)/2,H/2+sc*(y0+y1)/2);c2.scale(sc,sc);
+ const O=[0,0],t=Math.min(th,tmax);
+ const Tp=tt=>[rb*Math.cos(beta-tt),rb*Math.sin(beta-tt)];
+ const E=tt=>{const f=beta-tt;return [rb*(Math.cos(f)-tt*Math.sin(f)),rb*(Math.sin(f)+tt*Math.cos(f))]};
+ if(st.diente){c2.save();c2.globalAlpha=.6;poly(c2,perfil(D.z1,rb,ra,D.rf1,D.h1),beta-D.h1,0,0,ti,col('--f1'));c2.restore()}
+ circ(c2,0,0,rb,ti,[],1.8);circ(c2,0,0,r,ink,[8,4],1);circ(c2,0,0,ra,mu,[2,3]);if(rf>0)circ(c2,0,0,rf,mu,[1,4]);
+ seg(c2,[x0,0],[x1,0],mu,.7,[10,3,2,3]);seg(c2,[0,y0],[0,y1],mu,.7,[10,3,2,3]);
+ pto(c2,O,ink);txt(c2,'O',O,ink,-16,16,15,600);
+ const lab=(rr,an,m,sb,c,dx,dy)=>{const p=[rr*Math.cos(an),rr*Math.sin(an)];return tsub(c2,m,sb,p,c,dx,dy,13)};
+ c2.font=`${13/sc}px "Source Sans 3",sans-serif`;
+ lab(rb,2.55,'Círculo base, d','b',ti,6,-4);lab(r,2.35,'Círculo primitivo, d','',ink,-118,-6);lab(ra,2.15,'Círculo exterior, d','a',mu,-112,-8);if(rf>0)lab(rf,2.75,'Círculo de pie, d','f',mu,6,14);
+ if(st.cons){const N=+$('nCons').value;
+  for(let k=1;k<=N;k++){const tt=tmax*k/N,T=Tp(tt),Q=E(tt);seg(c2,O,T,mu,.5,[2,3]);seg(c2,T,Q,mu,1);pto(c2,T,mu,2.5);pto(c2,Q,oc,3.2);txt(c2,String(k),T,mu,-4,14,11)}}
+ c2.beginPath();for(let i=0;i<=80;i++){const p=E(tmax*i/80);i?c2.lineTo(p[0],-p[1]):c2.moveTo(p[0],-p[1])}c2.strokeStyle=oc;c2.globalAlpha=.35;c2.lineWidth=1.6/sc;c2.stroke();c2.globalAlpha=1;
+ c2.beginPath();for(let i=0;i<=60;i++){const p=E(t*i/60);i?c2.lineTo(p[0],-p[1]):c2.moveTo(p[0],-p[1])}c2.strokeStyle=oc;c2.lineWidth=3.2/sc;c2.stroke();
+ const A=Tp(0),T=Tp(t),Q=E(t);
+ c2.beginPath();for(let i=0;i<=40;i++){const p=Tp(t*i/40);i?c2.lineTo(p[0],-p[1]):c2.moveTo(p[0],-p[1])}c2.strokeStyle=ti;c2.lineWidth=5/sc;c2.stroke();
+ seg(c2,T,Q,ti,2.4);seg(c2,O,T,ink,.8,[3,3]);
+ {const L=Math.hypot(Q[0]-T[0],Q[1]-T[1]);if(L>1e-6){
+  const u=[(Q[0]-T[0])/L,(Q[1]-T[1])/L],nn=[-u[1],u[0]],k=.55*D.m,e=1.8*D.m;
+  // ángulo recto en T entre el radio OT y el hilo TQ
+  const ro=[-T[0]/rb,-T[1]/rb],q1=[T[0]+u[0]*k*.45,T[1]+u[1]*k*.45],q2=[q1[0]+ro[0]*k*.45,q1[1]+ro[1]*k*.45],q3=[T[0]+ro[0]*k*.45,T[1]+ro[1]*k*.45];
+  seg(c2,q1,q2,ink,.9);seg(c2,q2,q3,ink,.9);
+  // tangente al perfil en Q, perpendicular al hilo
+  seg(c2,[Q[0]-nn[0]*e,Q[1]-nn[1]*e],[Q[0]+nn[0]*e,Q[1]+nn[1]*e],oc,1.4,[6,3]);
+  const m1=[Q[0]-u[0]*k*.45,Q[1]-u[1]*k*.45],m2=[m1[0]+nn[0]*k*.45,m1[1]+nn[1]*k*.45],m3=[Q[0]+nn[0]*k*.45,Q[1]+nn[1]*k*.45];
+  seg(c2,m1,m2,oc,.9);seg(c2,m2,m3,oc,.9);
+  const te=[Q[0]+nn[0]*e,Q[1]+nn[1]*e];txt(c2,'tangente al perfil',te,oc,6,4,12.5);
+  const ne=[Q[0]+u[0]*1.2*D.m,Q[1]+u[1]*1.2*D.m];seg(c2,Q,ne,ti,1.2,[2,2]);c2.font=`${12.5/sc}px "Source Sans 3",sans-serif`;const wn=c2.measureText('normal al perfil (el hilo)').width;txt(c2,'normal al perfil (el hilo)',ne,ti,-wn*sc-6,-4,12.5);
+ }}
+ pto(c2,A,ink);txt(c2,'A',A,ink,-16,-6,15,600);pto(c2,T,ti,4.5);txt(c2,'T',T,ti,6,14,15,600);pto(c2,Q,oc,5.5);txt(c2,'Q',Q,oc,8,-6,15,600);
+ const M=[(T[0]+Q[0])/2,(T[1]+Q[1])/2];let w=0;c2.font=`${13/sc}px "Source Sans 3",sans-serif`;
+ const X=[M[0]+.2*D.m,M[1]-.35*D.m];c2.fillStyle=ti;c2.fillText('TQ = arco AT = r',X[0]+10/sc,-X[1]+16/sc);w=c2.measureText('TQ = arco AT = r').width;
+ c2.font=`${9.4/sc}px "Source Sans 3",sans-serif`;c2.fillText('b',X[0]+10/sc+w,-X[1]+19.6/sc);const wb=c2.measureText('b').width;
+ c2.font=`${13/sc}px "Source Sans 3",sans-serif`;c2.fillText('·θ = '+f(rb*t,1)+' mm',X[0]+10/sc+w+wb,-X[1]+16/sc);
+ const tp=Math.tan(D.a0),Pp=E(tp),TP=Tp(tp);
+ seg(c2,O,Pp,ink,1);seg(c2,TP,Pp,ink,.8,[4,3]);pto(c2,TP,ink,2.5);pto(c2,Pp,ink,4.5);txt(c2,'P',Pp,ink,8,14,15,600);
+ const aOP=Math.atan2(Pp[1],Pp[0]),aOT=Math.atan2(TP[1],TP[0]),aA=Math.atan2(A[1],A[0]);
+ const r1=r*.42;arcA(c2,O,r1,Math.min(aOP,aOT),Math.max(aOP,aOT),oc);const am=(aOP+aOT)/2;txt(c2,'α',[r1*1.12*Math.cos(am),r1*1.12*Math.sin(am)],oc,-4,4,15,600);
+ const r2=r*.62;arcA(c2,O,r2,Math.min(aA,aOP),Math.max(aA,aOP),ti);const ai=(aA+aOP)/2;txt(c2,'inv α',[r2*Math.cos(ai),r2*Math.sin(ai)],ti,-18,-8,13);
+ c2.restore();
+ c2.font='13px "Source Sans 3",sans-serif';c2.fillStyle=mu;c2.fillText('azul: arco desenrollado y el hilo   ·   ocre: evolvente',12,H-12);
+}
+
+/* ---------- perilla ---------- */
+const kn=$('knob'),A0=-135,A1=135;
+function knob(){const v=+$('n1').value,mx=+$('n1').max,a=(A0+(A1-A0)*v/mx)*R,ti=col('--tinta'),oc=col('--ocre'),li=col('--line'),pa=col('--panel'),mu=col('--mut');
+ let ticks='';for(let i=0;i<=12;i++){const b=(A0+(A1-A0)*i/12)*R,r1=66,r2=i%3?60:56;ticks+=`<line x1="${75+r1*Math.sin(b)}" y1="${75-r1*Math.cos(b)}" x2="${75+r2*Math.sin(b)}" y2="${75-r2*Math.cos(b)}" stroke="${mu}" stroke-width="${i%3?1:2}"/>`}
+ const arc=(a0,a1,r)=>{const p=x=>[75+r*Math.sin(x*R),75-r*Math.cos(x*R)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`};
+ kn.innerHTML=`${ticks}<path d="${arc(A0,A1,70)}" fill="none" stroke="${li}" stroke-width="5" stroke-linecap="round"/>`+(v>0?`<path d="${arc(A0,a/R,70)}" fill="none" stroke="${oc}" stroke-width="5" stroke-linecap="round"/>`:'')+
+ `<circle cx="75" cy="75" r="46" fill="${ti}"/><circle cx="75" cy="75" r="40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`+
+ `<line x1="${75+12*Math.sin(a)}" y1="${75-12*Math.cos(a)}" x2="${75+38*Math.sin(a)}" y2="${75-38*Math.cos(a)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+ kn.setAttribute('aria-valuenow',v);kn.setAttribute('aria-valuetext',v+' rpm')}
+function setN(v){const i=$('n1');v=Math.max(0,Math.min(+i.max,Math.round(v/10)*10));if(v!==+i.value){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}
+kn.addEventListener('pointerdown',e=>{kn.setPointerCapture(e.pointerId);mover(e)});
+kn.addEventListener('pointermove',e=>{if(e.buttons)mover(e)});
+function mover(e){const b=kn.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;let a=Math.atan2(x,-y)/R;a=Math.max(A0,Math.min(A1,a));setN((a-A0)/(A1-A0)*+$('n1').max)}
+kn.addEventListener('keydown',e=>{const s={ArrowUp:50,ArrowRight:50,ArrowDown:-50,ArrowLeft:-50,PageUp:250,PageDown:-250}[e.key];if(s){e.preventDefault();setN(+$('n1').value+s)}});
+
+/* ---------- validación ---------- */
+const campos=['z1','z2','m','alfa'];let previo=null,pend=null;
+const leer=()=>Object.fromEntries(campos.map(k=>[k,$(k).value]));
+function problemas(Dx){const zmin=Math.round(2/Math.sin(Dx.a0)**2),p=[],al=f(Dx.a0/R,1).replace(',0','');
+ if(Dx.z1<zmin)p.push(`El piñón tiene ${Dx.z1} dientes: con α = ${al}° hacen falta al menos ${zmin} para que la herramienta no socave el pie del diente.`);
+ if(Dx.z2<zmin)p.push(`La rueda tiene ${Dx.z2} dientes: el mínimo con α = ${al}° es ${zmin}.`);
+ if(Dx.int1||Dx.int2)p.push(`Hay interferencia: la cabeza del diente ${Dx.int1?'de la rueda':'del piñón'} toca más allá del punto de tangencia ${Dx.int1?'T₁':'T₂'}, fuera de la evolvente.`);
+ if(Dx.eps<1)p.push('El segmento de engrane es más corto que el paso base: hay instantes sin ningún par de dientes en contacto y la transmisión se corta.');
+ return p}
+function cambiar(v){const ant=previo||leer();Object.entries(v).forEach(([k,x])=>$(k).value=x);
+ const p=problemas(datos());if(p.length){pend=ant;$('dlgL').innerHTML=p.map(x=>'<li>'+x+'</li>').join('');$('velo').hidden=false;$('dlgNo').focus();return}
+ previo=leer();rehacer();campos.forEach(k=>{const o=$('o'+k);if(o)o.style.color=''})}
+$('dlgNo').addEventListener('click',()=>{Object.entries(pend).forEach(([k,x])=>$(k).value=x);$('velo').hidden=true;previo=leer();rehacer();campos.forEach(k=>{const o=$('o'+k);if(o)o.style.color=''})});
+$('dlgVer').addEventListener('click',()=>{$('velo').hidden=true;previo=leer();rehacer();campos.forEach(k=>{const o=$('o'+k);if(o)o.style.color=''})});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('velo').hidden)$('dlgNo').click()});
+campos.forEach(k=>{const el=$(k);el.addEventListener('pointerdown',()=>{previo=leer()});el.addEventListener('focus',()=>{previo=leer()});
+ el.addEventListener('input',()=>{const p=problemas(datos());const o=$('o'+k);if(o)o.style.color=p.length?'var(--warn)':'';if(!p.length)rehacer();else if(o)o.textContent=el.value+' ⚠'});
+ el.addEventListener('change',()=>cambiar({}))});
+$('n1').addEventListener('input',rehacer);
+
+
+/* ---------- pestaña dinámica ---------- */
+const cv3=$('cv3'),c3=cv3.getContext('2d');let F={};
+function dinamica(){
+ const tipo=$('din').value,v=Math.max(0,+$('dval').value||0),n1=+$('n1').value,eta=Math.min(1,Math.max(.5,+$('deta').value||1));
+ $('dlab').textContent=tipo==='T'?'Momento torsor del piñón, T₁ (kgf·mm)':'Potencia en el piñón, '+(tipo==='kW'?'P (kW)':tipo==='HP'?'H (HP)':'N (CV)');
+ const K={CV:716200,HP:726100,kW:974000},d1=D.m*D.z1,d2=D.m*D.z2,i=D.z2/D.z1,n2=n1/i;
+ let T1,lin='';
+ if(tipo==='T'){T1=v;lin=`<li><b>Momento torsor del piñón</b><br>T₁ = <em>${f(T1,0)} kgf·mm</em> = ${f(T1/1000,2)} kgf·m<small>Dato</small></li>`}
+ else{if(n1<=0){$('fx').innerHTML='<li>Con n₁ = 0 rpm no se puede pasar de potencia a momento torsor: subí la velocidad con la perilla o en el campo n₁.</li>';F={};return}
+  T1=K[tipo]*v/n1;lin=`<li><b>Momento torsor del piñón</b><br>T₁ = ${K[tipo].toLocaleString('es-AR')} · ${f(v,2).replace(/,00$/,'')} ${tipo} / ${n1} rpm = <em>${f(T1,0)} kgf·mm</em> = ${f(T1/1000,2)} kgf·m<small>T₁ = ${K[tipo].toLocaleString('es-AR')}·${tipo==='kW'?'P':tipo==='HP'?'H':'N'}/n₁. La constante ${K[tipo].toLocaleString('es-AR')} tiene unidades de kgf·mm·rpm/${tipo}: ${tipo==='CV'?'sale de 75 kgf·m/s · 60 s/min · 1000 mm/m / 2π':tipo==='HP'?'sale de 76,04 kgf·m/s · 60 s/min · 1000 mm/m / 2π':'sale de 101,97 kgf·m/s · 60 s/min · 1000 mm/m / 2π'}</small></li>`}
+ const T2=T1*i*eta,Ft=2*T1/d1,Fr=Ft*Math.tan(D.a0),Fn=Ft/Math.cos(D.a0),vt=Math.PI*d1*n1/60000;
+ const N=T1*n1/716200;
+ F={Ft,Fr,Fn,T1,T2};
+ $('fx').innerHTML=lin+
+ `<li><b>Momento torsor de la rueda</b><br>T₂ = T₁ · i · η = ${f(T1,0)} kgf·mm · ${f(i,2)} · ${f(eta,2)} = <em>${f(T2,0)} kgf·mm</em> = ${f(T2/1000,2)} kgf·m<small>i = z₂/z₁ = ${D.z2}/${D.z1} y η no tienen unidades; la rueda gira a n₂ = n₁/i = ${n1} rpm / ${f(i,2)} = ${f(n2,0)} rpm</small></li>`+
+ `<li><b>Fuerza tangencial</b> (la que transmite el par)<br>F<sub>t</sub> = 2·T₁ / d₁ = 2 · ${f(T1,0)} kgf·mm / ${f(d1,1)} mm = <em>${f(Ft,1)} kgf</em><small>d₁ = m·z₁ = ${f(D.m,1).replace(',0','')} mm · ${D.z1} = ${f(d1,1)} mm, diámetro primitivo del piñón. Unidades: kgf·mm / mm = kgf</small></li>`+
+ `<li><b>Fuerza radial</b> (separa las ruedas)<br>F<sub>r</sub> = F<sub>t</sub> · tan α = ${f(Ft,1)} kgf · tan ${f(D.a0/R,1).replace(',0','')}° = ${f(Ft,1)} kgf · ${f(Math.tan(D.a0),3)} = <em>${f(Fr,1)} kgf</em></li>`+
+ `<li><b>Fuerza normal</b> (a lo largo de la línea de acción)<br>F<sub>n</sub> = F<sub>t</sub> / cos α = ${f(Ft,1)} kgf / ${f(Math.cos(D.a0),3)} = <em>${f(Fn,1)} kgf</em><small>Comprobación con el brazo ρ₁ = R<sub>p1</sub>·cos α = ${f(d1/2,1)} mm · ${f(Math.cos(D.a0),3)} = ${f(D.rb1,1)} mm (el radio base): T₁ = ρ₁·F<sub>n</sub> = ${f(D.rb1,1)} mm · ${f(Fn,1)} kgf = ${f(D.rb1*Fn,0)} kgf·mm = R<sub>p1</sub>·F<sub>t</sub>. Es la que carga el diente. En la zona de contacto simple la toma un solo diente entera; donde hay ${D.nmin+1} pares se reparte, más o menos por igual.</small></li>`+
+ `<li><b>Velocidad tangencial</b><br>v = π · d₁ · n₁ / 60 000 = π · ${f(d1,1)} mm · ${n1} rpm / 60 000 = <em>${f(vt,2)} m/s</em><small>El 60 000 pasa mm/min a m/s (1000 mm/m · 60 s/min). Potencia equivalente: N = T₁·n₁/716 200 = ${f(N,2)} CV = ${f(N*0.9863,2)} HP = ${f(N*0.7355,2)} kW</small></li>`+
+ `<li><b>Reacciones en los ejes</b><br>Cada eje recibe F<sub>n</sub> = ${f(Fn,1)} kgf, con F<sub>t</sub> = ${f(Ft,1)} y F<sub>r</sub> = ${f(Fr,1)} kgf: es la carga para calcular ejes y rodamientos.</li>`;
+}
+function dibujar3(){
+ const W=cv3.clientWidth,H=cv3.clientHeight,ink=col('--ink'),ti=col('--tinta'),oc=col('--ocre'),mu=col('--mut'),wa=col('--warn');
+ c3.clearRect(0,0,W,H);
+ const xmin=D.rw1-4.2*D.m,xmax=D.rw1+4.2*D.m,ymax=3.1*D.m;
+ sc=Math.min(W/(xmax-xmin)*.94,H/(2*ymax)*.92);
+ c3.save();c3.translate(W/2-sc*(xmin+xmax)/2,H/2);c3.scale(sc,sc);
+ const n=[Math.cos(D.aw),Math.sin(D.aw)],d=[n[1],-n[0]],P=[D.rw1,0];
+ const sP=D.rb1*Math.tan(D.aw),ph=D.aw+D.h1-sP/D.rb1,s0=sP,phi2=D.aw+Math.PI-(D.L-s0)/D.rb2+D.h2;
+ poly(c3,P1,ph,0,0,ti,col('--f1'));poly(c3,P2,phi2,D.a,0,oc,col('--f2'));
+ circ(c3,0,0,D.rw1,mu,[7,4]);circ(c3,D.a,0,D.rw2,mu,[7,4]);
+ {const at=(r,y)=>Math.asin(Math.max(-1,Math.min(1,y/r))),y=2.5*D.m;etiq(c3,[0,0],D.rw1,at(D.rw1,y*.95),[D.rw1-3.8*D.m,y],'Círculo primitivo, d','1',ti);etiq(c3,[D.a,0],D.rw2,Math.PI-at(D.rw2,y*.9),[D.rw1+3.4*D.m,y*.9],'Círculo primitivo, d','2',oc)}
+ seg(c3,[xmin,0],[xmax,0],mu,.8,[10,3,2,3]);
+ const T1=[D.rb1*n[0],D.rb1*n[1]],ex=3.5*D.m;seg(c3,[P[0]-ex*d[0],P[1]-ex*d[1]],[P[0]+ex*d[0],P[1]+ex*d[1]],ink,1,[8,4]);
+ seg(c3,[P[0],P[1]+2.6*D.m],[P[0],P[1]-2.6*D.m],mu,.8);
+ const Lf=2.4*D.m;
+ if(F.Fn){
+  const u=[d[0]*Lf,d[1]*Lf],ft=[0,-Lf*Math.cos(D.aw)],fr=[Lf*Math.sin(D.aw),0];
+  seg(c3,[P[0]+ft[0],P[1]+ft[1]],[P[0]+u[0],P[1]+u[1]],mu,.8,[3,3]);seg(c3,[P[0]+fr[0],P[1]+fr[1]],[P[0]+u[0],P[1]+u[1]],mu,.8,[3,3]);
+  flecha(c3,P,ft,ti);tsub(c3,'F','t',[P[0]+ft[0],P[1]+ft[1]],ti,-26,14,15,600);
+  flecha(c3,P,fr,ti);tsub(c3,'F','r',[P[0]+fr[0],P[1]+fr[1]],ti,2,-6,15,600);
+  flecha(c3,P,u,wa);tsub(c3,'F','n',[P[0]+u[0],P[1]+u[1]],wa,6,4,16,700);
+  const ru=[-u[0]*.55,-u[1]*.55];flecha(c3,P,ru,mu);txt(c3,'reacción sobre el piñón',[P[0]+ru[0],P[1]+ru[1]],mu,-150,-6,12);
+ }
+ pto(c3,P,ink,4);txt(c3,'P',P,ink,-16,16,14,600);
+ const rr=1.3*D.m;arcA(c3,P,rr,-Math.PI/2,-Math.PI/2+D.aw,oc);txt(c3,'α',[P[0]+(rr+.2*D.m)*Math.cos(-Math.PI/2+D.aw/2),P[1]+(rr+.2*D.m)*Math.sin(-Math.PI/2+D.aw/2)],oc,0,4,14,600);
+ c3.restore();
+ c3.font='13px "Source Sans 3",sans-serif';c3.fillStyle=mu;
+ c3.fillText('Fuerzas del piñón sobre la rueda, en el punto primitivo. Las del piñón son iguales y opuestas.',12,H-12);
+ if(F.Fn){c3.font='600 14px "Source Sans 3",sans-serif';[[`Fn = ${f(F.Fn,1)} kgf`,wa],[`Ft = ${f(F.Ft,1)} kgf`,ti],[`Fr = ${f(F.Fr,1)} kgf`,ti]].forEach(([t,c],k)=>{c3.fillStyle=c;c3.fillText(t,14,26+k*20)})}
+}
+['din','dval','deta'].forEach(k=>$(k).addEventListener('input',dinamica));
+
+/* ---------- sub-vista Lewis ---------- */
+const cv4=$('cv4'),c4=cv4.getContext('2d');st.sub='F';let LW={};
+const YT=[[12,.245],[13,.261],[14,.277],[15,.290],[16,.296],[17,.303],[18,.309],[19,.314],[20,.322],[21,.328],[22,.331],[24,.337],[26,.346],[28,.353],[30,.359],[34,.371],[38,.384],[43,.397],[50,.409],[60,.422],[75,.435],[100,.447],[150,.460],[300,.472],[400,.480]];
+function Ylewis(z,a0){
+ const g=a0/R;
+ if(Math.abs(g-14.5)<.01)return {Y:Math.PI*(0.124-0.684/z),src:'y = 0,124 − 0,684/z (α = 14,5°)'};
+ const nota=Math.abs(g-20)<.01?'':' (valor de 20°)';
+ if(z<12)return {Y:Math.PI*(0.154-0.912/z),src:'y = 0,154 − 0,912/z, fuera de tabla'+nota};
+ if(z>=400)return {Y:.480,src:'tabla'+nota};
+ for(let k=0;k<YT.length-1;k++){const [za,ya]=YT[k],[zb,yb]=YT[k+1];if(z>=za&&z<=zb){const Y=ya+(yb-ya)*(z-za)/(zb-za);return {Y,src:(z===za||z===zb?'tabla':'tabla, interpolado entre z = '+za+' y '+zb)+nota}}}
+}
+const MAT=[['Fundición gris',20],['Acero SAE 1020',45],['Acero SAE 1045',63],['Acero SAE 4140 bonificado',95],['Bronce',28],['Otro',null]];
+['lm1','lm2'].forEach((id,j)=>{$(id).innerHTML=MAT.map(([n,v],k)=>`<option value="${k}">${n}${v?' (σR ≈ '+v+' kgf/mm²)':''}</option>`).join('');$(id).value=j?0:2;
+ $(id).addEventListener('change',()=>{const v=MAT[+$(id).value][1];if(v)$('ls'+(j+1)).value=v;lewis()})});
+$('ls1').value=63;$('ls2').value=20;
+['ls1','ls2'].forEach((id,j)=>$(id).addEventListener('input',()=>{$('lm'+(j+1)).value=MAT.length-1;lewis()}));
+$('lcmp').addEventListener('change',()=>{});window.__LW=()=>LW;let bTocado=false;$('lb').addEventListener('input',()=>{bTocado=true;lewis()});
+function lewis(){
+ if(!bTocado)$('lb').value=10*D.m;
+ const b=Math.max(0,+$('lb').value||0),M=D.m,s1=+$('ls1').value||0,s2=+$('ls2').value||0;
+ $('ytab').innerHTML='<table class="ytab"><tr><th>z</th>'+YT.slice(0,13).map(([z])=>`<td class="${z===D.z1||z===D.z2?'hl':''}">${z}</td>`).join('')+'</tr><tr><th>Y</th>'+YT.slice(0,13).map(([,y])=>`<td>${f(y,3)}</td>`).join('')+'</tr></table><table class="ytab"><tr><th>z</th>'+YT.slice(13).map(([z])=>`<td class="${z===D.z1||z===D.z2?'hl':''}">${z}</td>`).join('')+'</tr><tr><th>Y</th>'+YT.slice(13).map(([,y])=>`<td>${f(y,3)}</td>`).join('')+'</tr></table>';
+ if(!F.Ft){$('fl').innerHTML='<li>Falta la carga: cargá la potencia o el momento torsor en «Fuerzas en el diente».</li>';LW={};return}
+ const Ft=F.Ft,y1=Ylewis(D.z1,D.a0),y2=Ylewis(D.z2,D.a0),sa1=s1/3,sa2=s2/3,Fb1=sa1*b*y1.Y*M,Fb2=sa2*b*y2.Y*M;
+ const c1=Fb1/Ft,c2=Fb2/Ft,crit=c1<=c2?1:2,sa=crit===1?sa1:sa2,Yc=crit===1?y1.Y:y2.Y,bmin=Ft/(sa*Yc*M);
+ LW={Ft,Fb1,Fb2,crit};
+ const ver=(c)=>c>=1?`<span class="ok">✔ verifica</span> (F<sub>b</sub>/F<sub>t</sub> = ${f(c,2)})`:`<span class="mal">✘ no verifica</span> (F<sub>b</sub>/F<sub>t</sub> = ${f(c,2)})`;
+ const Ms=f(M,1).replace(',0','');
+ $('fl').innerHTML=
+ `<li><b>Carga tangencial</b><br>F<sub>t</sub> = M<sub>t</sub>/R<sub>p1</sub> = ${f(F.T1,0)} kgf·mm / ${f(D.m*D.z1/2,1)} mm = <em>${f(Ft,1)} kgf</em><small>Es la misma para el piñón y la rueda (acción y reacción).</small></li>`+
+ `<li><b>Coeficiente de Lewis</b><br>Piñón, z₁ = ${D.z1}: Y₁ = <em>${f(y1.Y,3)}</em> &nbsp; (y₁ = Y₁/π = ${f(y1.Y/Math.PI,4)})<br>Rueda, z₂ = ${D.z2}: Y₂ = <em>${f(y2.Y,3)}</em> &nbsp; (y₂ = ${f(y2.Y/Math.PI,4)})<small>Piñón: ${y1.src}. Rueda: ${y2.src}. Y no tiene unidades. A menos dientes, Y es menor: el diente es más delgado en la base.</small></li>`+
+ `<li><b>Tensión admisible de Lewis</b><br>σ<sub>a1</sub> = σ<sub>R1</sub>/3 = ${f(s1,1)} kgf/mm² / 3 = <em>${f(sa1,2)} kgf/mm²</em><br>σ<sub>a2</sub> = σ<sub>R2</sub>/3 = ${f(s2,1)} kgf/mm² / 3 = <em>${f(sa2,2)} kgf/mm²</em></li>`+
+ `<li><b>Carga admisible del piñón</b><br>F<sub>b1</sub> = σ<sub>a1</sub>·b·Y₁·M = ${f(sa1,2)} kgf/mm² · ${f(b,1)} mm · ${f(y1.Y,3)} · ${Ms} mm = <em>${f(Fb1,1)} kgf</em><br>${ver(c1)}<small>Unidades: kgf/mm² · mm · mm = kgf</small></li>`+
+ `<li><b>Carga admisible de la rueda</b><br>F<sub>b2</sub> = σ<sub>a2</sub>·b·Y₂·M = ${f(sa2,2)} kgf/mm² · ${f(b,1)} mm · ${f(y2.Y,3)} · ${Ms} mm = <em>${f(Fb2,1)} kgf</em><br>${ver(c2)}</li>`+
+ `<li><b>Diente crítico: ${crit===1?'el del piñón':'el de la rueda'}</b><br>Es el de menor producto σ<sub>a</sub>·Y: ${f(sa1*y1.Y,3)} (piñón) contra ${f(sa2*y2.Y,3)} kgf/mm² (rueda).<br>Ancho mínimo: b<sub>mín</sub> = F<sub>t</sub>/(σ<sub>a</sub>·Y·M) = ${f(Ft,1)} kgf / (${f(sa,2)} kgf/mm² · ${f(Yc,3)} · ${Ms} mm) = <em>${f(bmin,1)} mm</em><small>${bmin>b?'Con el ancho actual no alcanza: aumentá b, el módulo o la calidad del material.':'Con el ancho actual sobra margen.'} Unidades: kgf / (kgf/mm² · mm) = mm.</small></li>`;
+}
+['din','dval','deta','dn1'].forEach(k=>$(k).addEventListener('input',()=>setTimeout(lewis)));
+function subv(k){st.sub=k;$('sF').setAttribute('aria-pressed',k==='F');$('sL').setAttribute('aria-pressed',k==='L');$('dF').hidden=k!=='F';$('dL').hidden=k!=='L';tam(k==='F'?cv3:cv4);dinamica();lewis()}
+$('sF').addEventListener('click',()=>subv('F'));$('sL').addEventListener('click',()=>subv('L'));
+
+function dibujar4(){
+ const W=cv4.clientWidth,H=cv4.clientHeight,ink=col('--ink'),ti=col('--tinta'),oc=col('--ocre'),mu=col('--mut'),wa=col('--warn');
+ c4.clearRect(0,0,W,H);
+ const m=D.m,r=D.rw1,rb=D.rb1,ra=D.ra1,rf=D.rf1,h=D.h1,a0=D.a0;
+ // geometría local del diente: eje del diente = eje y, flanco izquierdo (x<0)
+ const tm=Math.sqrt(ra*ra-rb*rb)/rb,t0=rf>rb?Math.sqrt(rf*rf-rb*rb)/rb:0;
+ const ev=t=>{const an=h-t,X=rb*(Math.cos(an)-t*Math.sin(an)),Y=rb*(Math.sin(an)+t*Math.cos(an));return [-Y,X]};
+ const fl=[];for(let i=0;i<=200;i++)fl.push(ev(t0+(tm-t0)*i/200));
+ if(rf<rb)for(let i=1;i<=40;i++){const q=rb-(rb-rf)*i/40;fl.push([-q*Math.sin(h),q*Math.cos(h)])}
+ const T=ev(tm),Bt=[-rb*Math.sin(h-tm),rb*Math.cos(h-tm)],u=[Bt[0]-T[0],Bt[1]-T[1]],Lu=Math.hypot(...u);u[0]/=Lu;u[1]/=Lu;
+ const sA=-T[0]/u[0],A=[0,T[1]+sA*u[1]];
+ let k=1e9,C=null;for(const p of fl){if(p[1]>=A[1])continue;const q=p[0]*p[0]/(A[1]-p[1]);if(q<k){k=q;C=p}}
+ const half=Math.abs(C[0]),hh=A[1]-C[1];
+ const ancho=W>720?.58:1,Wt=W*ancho;
+ const xmin=-1.75*m,xmax=Math.max(1.75*m,-rb*Math.sin(h-tm)+.5*m),ymin=rf-r-.9*m,ymax=ra-r+1.6*m;
+ sc=Math.min(Wt/(xmax-xmin)*.9,H/(ymax-ymin)*.9);
+ c4.save();c4.beginPath();c4.rect(0,0,Wt,H);c4.clip();c4.translate(Wt/2-sc*(xmin+xmax)/2,H/2+sc*(ymin+ymax)/2);c4.scale(sc,sc);
+ poly(c4,P1,Math.PI/2,0,-r,ti,col('--f1'));
+ const arc=(rr,c,dash,lab)=>{c4.beginPath();c4.arc(0,r,rr,-Math.PI/2-.7,-Math.PI/2+.7);c4.setLineDash(dash.map(v=>v/sc));c4.strokeStyle=c;c4.lineWidth=1/sc;c4.stroke();c4.setLineDash([]);
+  const an=Math.PI/2-Math.min(.3,1.55*m/rr),p=[rr*Math.cos(an),rr*Math.sin(an)-r];txt(c4,lab,p,c,4,-3,13,600)};
+ arc(ra,mu,[],'Ce');arc(r,mu,[7,4],'Cp');arc(rf,mu,[],'Ci');arc(rb,oc,[2,3],'Cb');
+ // eje del diente
+ seg(c4,[0,rf-r-.6*m],[0,ra-r+.9*m],mu,.8,[10,3,2,3]);
+ const Aw=[0,A[1]-r],Tw=[T[0],T[1]-r],Cw=[C[0],C[1]-r];
+ // parábola de igual resistencia
+ c4.beginPath();for(let i=0;i<=60;i++){const x=-half+2*half*i/60,yy=Aw[1]-x*x/k;i?c4.lineTo(x,-yy):c4.moveTo(x,-yy)}
+ c4.strokeStyle=wa;c4.lineWidth=1.6/sc;c4.setLineDash([6/sc,3/sc]);c4.stroke();c4.setLineDash([]);
+ // sección crítica rayada
+ seg(c4,[-half,Cw[1]],[half,Cw[1]],ink,2);
+ for(let x=-half+.12*m;x<half;x+=.22*m)seg(c4,[x,Cw[1]],[x-.14*m,Cw[1]-.14*m],ink,.7);
+ pto(c4,[-half,Cw[1]],wa,3);pto(c4,[half,Cw[1]],wa,3);
+ // cota a
+ const ya=Cw[1]-.5*m;seg(c4,[-half,Cw[1]],[-half,ya-.1*m],mu,.6);seg(c4,[half,Cw[1]],[half,ya-.1*m],mu,.6);
+ flecha(c4,[0,ya],[-half,0],ink);flecha(c4,[0,ya],[half,0],ink);txt(c4,'a',[0,ya],ink,-4,16,15,700);
+ // cota h
+ const xh=half+.55*m;seg(c4,[0,Aw[1]],[xh+.1*m,Aw[1]],mu,.6,[3,3]);seg(c4,[half,Cw[1]],[xh+.1*m,Cw[1]],mu,.6);
+ const hm=(Aw[1]+Cw[1])/2;flecha(c4,[xh,hm],[0,Aw[1]-hm],ink);flecha(c4,[xh,hm],[0,Cw[1]-hm],ink);txt(c4,'h',[xh,hm],ink,6,5,15,700);
+ // línea de presión: tangente al círculo base, pasa por la punta y por A
+ const Bw=[Bt[0],Bt[1]-r];
+ if($('lrue').checked){
+  // engrane en el marco fijo (O1 en el origen, O2 en (a,0)), con el contacto en la punta del piñón
+  const aw=D.aw,nn=[Math.cos(aw),Math.sin(aw)],dd=[nn[1],-nn[0]],T1=[D.rb1*nn[0],D.rb1*nn[1]];
+  const ph=aw+D.h1-D.e1/D.rb1,s0=D.e1,phi2=aw+Math.PI-(D.L-s0)/D.rb2+D.h2;
+  const rot=Math.PI/2-ph,cr=Math.cos(rot),sr=Math.sin(rot);
+  const TR=p=>{const qx=p[0]*cr-p[1]*sr,qy=p[0]*sr+p[1]*cr;return [-qx,qy-r]};
+  const O2=TR([D.a,0]),T2f=[T1[0]+D.L*dd[0],T1[1]+D.L*dd[1]],T1w=TR(T1),T2w=TR(T2f),Mw=TR([D.rw1,0]);
+  // rueda en punteado
+  const c2=Math.cos(phi2),s2=Math.sin(phi2);
+  c4.beginPath();P2.forEach(([x0,y0],i)=>{const q=TR([D.a+x0*c2-y0*s2,x0*s2+y0*c2]);i?c4.lineTo(q[0],-q[1]):c4.moveTo(q[0],-q[1])});c4.closePath();
+  c4.fillStyle='rgba(166,90,31,.05)';c4.fill();c4.setLineDash([5/sc,3/sc]);c4.strokeStyle=oc;c4.lineWidth=1.3/sc;c4.stroke();c4.setLineDash([]);
+  circ(c4,O2[0],O2[1],D.rw2,oc,[7,4],.8);circ(c4,O2[0],O2[1],D.rb2,oc,[2,3],.8);
+  // línea de presión completa T1–T2
+  const ext=.6*m,du=[T2w[0]-T1w[0],T2w[1]-T1w[1]],Ld=Math.hypot(...du);du[0]/=Ld;du[1]/=Ld;
+  seg(c4,[T1w[0]-ext*du[0],T1w[1]-ext*du[1]],[T2w[0]+ext*du[0],T2w[1]+ext*du[1]],oc,1.4,[12,4,2,4]);
+  pto(c4,T1w,oc,3.5);pto(c4,T2w,oc,3.5);pto(c4,Mw,ink,3.5);
+  tsub(c4,'T','1',T1w,oc,6,16,14,700);tsub(c4,'T','2',T2w,oc,8,4,14,700);txt(c4,'M',Mw,ink,-6,24,14,700);
+  // radios a los puntos de tangencia, perpendiculares a la línea
+  const O1w=[0,-r];seg(c4,T1w,[T1w[0]+(O1w[0]-T1w[0])*.12,T1w[1]+(O1w[1]-T1w[1])*.12],oc,.8);
+  seg(c4,T2w,[T2w[0]+(O2[0]-T2w[0])*.12,T2w[1]+(O2[1]-T2w[1])*.12],oc,.8);
+  txt(c4,'rueda (z₂ = '+D.z2+')',[Mw[0],Mw[1]+1.9*m],oc,0,0,14,700);
+  LW.dc=Math.hypot(TR([T1[0]+s0*dd[0],T1[1]+s0*dd[1]])[0]-Tw[0],TR([T1[0]+s0*dd[0],T1[1]+s0*dd[1]])[1]-Tw[1]);
+  c4.textAlign='left';
+ } else {
+  const Ex=[Tw[0]-1.5*m*u[0],Tw[1]-1.5*m*u[1]];
+  seg(c4,Ex,Bw,oc,1.3,[12,4,2,4]);pto(c4,Bw,oc,3.5);
+  c4.textAlign='right';txt(c4,'línea de presión, tangente al círculo base',Bw,oc,-6,18,13,700);c4.textAlign='left';
+ }
+ // carga
+ const Lf=1.3*m;flecha(c4,[Tw[0]-Lf*u[0],Tw[1]-Lf*u[1]],[Lf*u[0],Lf*u[1]],wa);tsub(c4,'F','N',[Tw[0]-Lf*u[0],Tw[1]-Lf*u[1]],wa,-22,-4,16,700);
+ seg(c4,Tw,Aw,wa,1,[4,3]);
+ const ang=Math.atan2(-u[1],u[0]),Lt=1.1*m;
+ {const an=Math.atan2(u[1],u[0]),ra2=.75*m;arcA(c4,Aw,ra2,an,0,oc);txt(c4,'α′',[Aw[0]+(ra2+.15*m)*Math.cos(an/2),Aw[1]+(ra2+.15*m)*Math.sin(an/2)],oc,0,8,14,700);LW.ap=-an/R}
+ flecha(c4,Aw,[Lt,0],ti);tsub(c4,'F','t',[Aw[0]+Lt,Aw[1]],ti,4,5,15,700);
+ flecha(c4,Aw,[0,-Lt*Math.tan(ang)],ti);tsub(c4,'F','r',[0,Aw[1]-Lt*Math.tan(ang)],ti,6,10,15,700);
+ if($('lcmp').checked){
+  const tp=Math.tan(a0),Q=ev(tp),Bq=[-rb*Math.sin(h-tp),rb*Math.cos(h-tp)],uq=[Bq[0]-Q[0],Bq[1]-Q[1]],Lq=Math.hypot(...uq);uq[0]/=Lq;uq[1]/=Lq;
+  const AP=[0,Q[1]+(-Q[0]/uq[0])*uq[1]-r],Qw=[Q[0],Q[1]-r],L2=1.1*m;
+  flecha(c4,[Qw[0]-L2*uq[0],Qw[1]-L2*uq[1]],[L2*uq[0],L2*uq[1]],mu);tsub(c4,'F','N',[Qw[0]-L2*uq[0],Qw[1]-L2*uq[1]],mu,2,-8,14,600);txt(c4,"(en P)",[Qw[0]-L2*uq[0],Qw[1]-L2*uq[1]],mu,24,-8,12);
+  seg(c4,[Bq[0],Bq[1]-r],[Qw[0]-1.6*m*uq[0],Qw[1]-1.6*m*uq[1]],mu,1,[12,4,2,4]);pto(c4,[Bq[0],Bq[1]-r],mu,3);pto(c4,Qw,mu,3.5);txt(c4,'P',Qw,mu,-16,14,13,700);pto(c4,AP,mu,3.5);txt(c4,'A′',AP,mu,6,-6,14,700);
+  const xh2=-half-.45*m,hm2=(AP[1]+Cw[1])/2;seg(c4,[0,AP[1]],[xh2-.1*m,AP[1]],mu,.6,[3,3]);seg(c4,[-half,Cw[1]],[xh2-.1*m,Cw[1]],mu,.6);
+  flecha(c4,[xh2,hm2],[0,AP[1]-hm2],mu);flecha(c4,[xh2,hm2],[0,Cw[1]-hm2],mu);tsub(c4,'h','P',[xh2,hm2],mu,-26,5,15,700);
+  LW.hP=(AP[1]-Cw[1])/hh}
+ pto(c4,Aw,ink,4);txt(c4,'A',Aw,ink,-18,-6,15,700);
+ txt(c4,'sección crítica',[half,Cw[1]],ink,8,18,12);
+
+ c4.restore();
+ c4.font='13px "Source Sans 3",sans-serif';c4.fillStyle=mu;c4.textAlign='left';
+ c4.fillText(W>560?`Piñón z₁ = ${D.z1}, contacto en la punta (T₂ fuera del cuadro). Sin radio de acuerdo en el pie: a y h ilustrativos; Y de tabla.`:`Piñón, z₁ = ${D.z1}. a y h ilustrativos; Y de tabla.`,12,H-12);
+ c4.strokeStyle=wa;c4.lineWidth=1.6;c4.setLineDash([6,3]);c4.beginPath();c4.moveTo(14,H-36);c4.lineTo(44,H-36);c4.stroke();c4.setLineDash([]);c4.fillStyle=wa;c4.font='600 13px "Source Sans 3",sans-serif';c4.fillText('parábola de igual resistencia (vértice en A)',50,H-32);
+ if(LW.ap){c4.font='600 13px "Source Sans 3",sans-serif';c4.fillStyle=oc;c4.fillText(`α′ = ${f(LW.ap,1)}°: inclinación de FN con la carga en la punta (en P es α = ${f(D.a0/R,1).replace(',0','')}°)`,14,92)}
+ if($('lcmp').checked&&LW.hP){c4.font='600 13px "Source Sans 3",sans-serif';c4.fillStyle=mu;c4.fillText(`Carga en P: brazo hP ≈ ${f(LW.hP*100,0)} % de h: en la punta el momento es mayor.`,14,112)}
+ if(LW.Ft){c4.font='600 14px "Source Sans 3",sans-serif';[[`Ft = ${f(LW.Ft,1)} kgf`,ti],[`Fb1 = ${f(LW.Fb1,1)} kgf (piñón)`,LW.Fb1>=LW.Ft?'#2e7d32':wa],[`Fb2 = ${f(LW.Fb2,1)} kgf (rueda)`,LW.Fb2>=LW.Ft?'#2e7d32':wa]].forEach(([t,c],j)=>{c4.fillStyle=c;c4.fillText(t,14,26+j*20)})}
+ // viga equivalente
+ if(W>720){const x0=Wt+20,x1=W-24,yc=H*.45,L=Math.min(x1-x0-60,260),bh=46;
+  c4.save();c4.strokeStyle=ink;c4.fillStyle=col('--f1');c4.lineWidth=1.4;
+  c4.fillRect(x0+18,yc-bh/2,L,bh);c4.strokeRect(x0+18,yc-bh/2,L,bh);
+  c4.beginPath();c4.moveTo(x0+18,yc-bh/2-22);c4.lineTo(x0+18,yc+bh/2+22);c4.lineWidth=2;c4.stroke();
+  c4.lineWidth=1;for(let yy=yc-bh/2-22;yy<yc+bh/2+22;yy+=8){c4.beginPath();c4.moveTo(x0+18,yy);c4.lineTo(x0+8,yy+8);c4.stroke()}
+  const xe=x0+18+L;c4.strokeStyle=wa;c4.fillStyle=wa;c4.lineWidth=2.2;c4.beginPath();c4.moveTo(xe-6,yc-bh/2-46);c4.lineTo(xe-6,yc-bh/2-4);c4.stroke();
+  c4.beginPath();c4.moveTo(xe-6,yc-bh/2-2);c4.lineTo(xe-11,yc-bh/2-13);c4.lineTo(xe-1,yc-bh/2-13);c4.fill();
+  c4.font='700 15px "Source Sans 3",sans-serif';c4.fillText('Ft',xe-2,yc-bh/2-34);
+  c4.fillStyle=ink;c4.strokeStyle=mu;c4.lineWidth=.8;const yd=yc+bh/2+34;c4.beginPath();c4.moveTo(x0+18,yd);c4.lineTo(xe,yd);c4.stroke();
+  c4.font='700 15px "Source Sans 3",sans-serif';c4.textAlign='center';c4.fillText('h',x0+18+L/2,yd+18);
+  c4.textAlign='left';c4.fillText('a',xe+8,yc+5);
+  c4.font='13px "Source Sans 3",sans-serif';c4.fillStyle=mu;
+  ['Viga en voladizo equivalente:','sección b × a, largo h.','M = Ft·h ;  W = b·a²/6','σ = M/W = 6·Ft·h/(b·a²)'].forEach((t,j)=>c4.fillText(t,x0+10,yc+bh/2+76+j*18));
+  c4.restore()}
+}
+$('dn1').addEventListener('input',()=>{setN(+$('dn1').value||0)});
+
+/* ---------- eventos ---------- */
+
+$('nCons').addEventListener('input',()=>$('ocons').textContent=$('nCons').value);$('ocons').textContent=$('nCons').value;
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const [a,c,m,al]=b.dataset.p.split(',');
+ cambiar({z1:a,z2:c,m,alfa:al})}));
+const tog=(id,k,on,off)=>$(id).addEventListener('click',()=>{st[k]=!st[k];$(id).classList.toggle('on',st[k]);if(on)$(id).textContent=st[k]?on:off});
+tog('play','play','Pausa','Seguir');tog('vista','zoom');tog('tCirc','circ');tog('tLin','lin');tog('tCot','cot');tog('tVel','vel');
+tog('play2','play2','Pausa','Seguir');tog('tCons','cons');tog('tDiente','diente');
+
+cv.addEventListener('pointermove',e=>{if(!st.play&&e.buttons)phi-=e.movementX*.004});
+const lienzo=t=>t==='E'?cv:t==='V'?cv2:(st.sub==='L'?cv4:cv3);
+function tab(t){st.tab=t;['E','V','D'].forEach(k=>{$('tab'+k).setAttribute('aria-selected',k===t);$('p'+k).hidden=k!==t});tam(lienzo(t));if(t==='D'){dinamica();lewis()}}
+['E','V','D'].forEach(k=>$('tab'+k).addEventListener('click',()=>tab(k)));
+addEventListener('resize',()=>tam(lienzo(st.tab)));
+const quieto=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(st.tab==='E'){if(st.play&&!quieto.matches)phi-=dt*D.w1*.02*(st.zoom?.4:1);dibujar()}
+ else if(st.tab==='V'){const tm=Math.sqrt(D.ra1**2-D.rb1**2)/D.rb1*1.35;if(st.play2&&!quieto.matches){th+=dt*.25;if(th>tm)th=0}dibujar2()}
+ else if(st.sub==='L')dibujar4(); else dibujar3();
+ requestAnimationFrame(loop)}
+tam(cv);rehacer();requestAnimationFrame(loop);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
